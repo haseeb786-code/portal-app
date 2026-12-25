@@ -149,6 +149,12 @@ class GPAEngine:
           {"course_name": "Software Quality", "credits": 3, "expected_grade": "B+"},
         ]
         """
+        if completed_credits < 0:
+            raise ValueError("completed_credits must be non-negative")
+        if not 0.0 <= current_cgpa <= 4.0:
+            raise ValueError("current_cgpa must be between 0.0 and 4.0")
+        if any(not course.get("credits", 3) > 0 for course in semester_courses):
+            raise ValueError("course credits must be positive")
         total_sem_credits = sum(c.get("credits", 3) for c in semester_courses)
         if total_sem_credits == 0:
             return {
