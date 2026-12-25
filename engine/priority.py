@@ -25,14 +25,17 @@ class PriorityClassifier:
                 return PriorityLevel.CRITICAL
 
         # 2. Check remaining hours if deadline exists
-        hours = activity.remaining_hours
+        completed = activity.submission_status in (SubmissionStatus.SUBMITTED, SubmissionStatus.GRADED)
+        remaining = activity.remaining_hours
+        # Only unfinished work can be escalated by a nearby deadline.
+        hours = None if completed else remaining
         if hours is not None:
             # Overdue or within 24 hours and not submitted
-            if hours <= 24 and activity.submission_status not in (SubmissionStatus.SUBMITTED, SubmissionStatus.GRADED):
+            if hours <= 24:
                 return PriorityLevel.CRITICAL
             
             # Within 24-72 hours (1 to 3 days)
-            if 24 < hours <= 72 and activity.submission_status not in (SubmissionStatus.SUBMITTED, SubmissionStatus.GRADED):
+            if 24 < hours <= 72:
                 return PriorityLevel.HIGH
 
         # 3. Urgency keywords in title or description
@@ -53,7 +56,7 @@ class PriorityClassifier:
             return PriorityLevel.HIGH
 
         if activity.activity_type == ActivityType.ASSIGNMENT:
-            if hours is not None and hours > 72:
+            if remaining is not None and remaining > 72:
                 return PriorityLevel.NORMAL
             return PriorityLevel.HIGH
 
