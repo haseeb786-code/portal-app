@@ -222,7 +222,7 @@ class Database:
         """
         Inserts or updates an activity.
         Returns: (activity, is_new, changes_dict)
-        changes_dict tracks changes in deadline, submission_status, or description.
+        changes_dict tracks changes in deadline, submission_status, description, or attachment_url.
         """
         with self._get_connection() as conn:
             cursor = conn.execute("SELECT * FROM activities WHERE activity_id = ?", (activity.activity_id,))
@@ -279,6 +279,12 @@ class Database:
                         "old": old_status,
                         "new": new_status
                     }
+
+                for field in ("description", "attachment_url"):
+                    old_value = existing[field] or ""
+                    new_value = getattr(activity, field) or ""
+                    if old_value != new_value:
+                        changes[field] = {"old": old_value, "new": new_value}
 
                 # Maintain notification history and local file path from DB if not overwritten
                 activity.first_notified_at = datetime.fromisoformat(existing["first_notified_at"]) if existing["first_notified_at"] else None
