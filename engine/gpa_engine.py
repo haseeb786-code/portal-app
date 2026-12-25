@@ -66,7 +66,11 @@ class GPAEngine:
         """
         target_pct = GPAEngine.grade_point_to_min_percentage(target_letter)
         total_possible = sessional_total + final_exam_total
-        if target_pct is None or total_possible <= 0:
+        invalid_marks = (
+            sessional_obtained < 0 or sessional_total < 0 or final_exam_total < 0
+            or sessional_obtained > sessional_total
+        )
+        if target_pct is None or total_possible <= 0 or invalid_marks:
             return {
                 "target_grade": target_letter,
                 "target_percentage": target_pct,
@@ -82,6 +86,8 @@ class GPAEngine:
                 "status_message": (
                     "Invalid target grade. Choose a grade from the grading scale."
                     if target_pct is None else
+                    "Invalid marks: totals must be non-negative and sessional marks must be within their total."
+                    if invalid_marks else
                     "Invalid total marks (sessional + final cannot be 0)."
                 )
             }
