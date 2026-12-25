@@ -189,11 +189,12 @@ class OdoCustExtractor:
         headers = [th.get_text(strip=True).lower() for th in table.find_all("th")]
         
         title_idx = self._find_col_index(headers, ["title", "assignment", "project", "task", "subject"])
-        posted_idx = self._find_col_index(headers, ["posted", "start", "assigned", "date"])
         deadline_idx = self._find_col_index(headers, ["deadline", "due", "submission date", "end date"])
         status_idx = self._find_col_index(headers, ["status", "submission status", "state"])
+        reserved = {deadline_idx, status_idx}
+        posted_idx = self._find_col_index(headers, ["posted", "start", "assigned", "date"], reserved)
         marks_idx = self._find_col_index(headers, ["marks", "grade", "score", "weightage"])
-        action_idx = self._find_col_index(headers, ["action", "submission", "submit", "upload", "file"])
+        action_idx = self._find_col_index(headers, ["action", "submission", "submit", "upload", "file"], reserved)
 
         tbody = table.find("tbody") or table
         rows = tbody.find_all("tr")
@@ -389,10 +390,10 @@ class OdoCustExtractor:
         return activities
 
     # --- HELPER UTILITIES ---
-    def _find_col_index(self, headers: List[str], candidates: List[str]) -> int:
+    def _find_col_index(self, headers: List[str], candidates: List[str], excluded=None) -> int:
         for c in candidates:
             for idx, h in enumerate(headers):
-                if c in h:
+                if idx not in (excluded or ()) and c in h:
                     return idx
         return 999  # safe fallback
 
