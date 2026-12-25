@@ -5,6 +5,18 @@ from engine.gpa_engine import GPAEngine
 
 
 class FinalExamTargetTests(unittest.TestCase):
+    def test_normalized_grade_is_used_in_each_advice_path(self):
+        for obtained, total, final, raw, expected, phrase in (
+            (85, 90, 10, "  a-  ", "A-", "You already secured A-!"),
+            (45, 60, 40, " b ", "B", "Need "),
+            (10, 50, 50, "  a-  ", "A-", "Cannot reach A-."),
+        ):
+            with self.subTest(raw=raw, obtained=obtained):
+                result = GPAEngine.calculate_marks_needed_in_final(obtained, total, final, raw)
+                self.assertEqual(result["target_grade"], expected)
+                self.assertIn(phrase, result["status_message"])
+                self.assertNotIn(raw, result["status_message"])
+
     def test_unknown_or_blank_grade_is_not_secured(self):
         for grade in ("Z", "   "):
             with self.subTest(grade=grade):
