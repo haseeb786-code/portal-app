@@ -28,3 +28,15 @@ class SubmissionStatusTests(unittest.TestCase):
         for label, expected in cases.items():
             with self.subTest(label=label):
                 self.assertEqual(self.extractor._parse_submission_status(label), expected)
+
+    def test_negative_completion_and_grading_labels(self):
+        for label in ("Not Completed", "Incomplete", "Not Graded", "Ungraded", "NOT  graded"):
+            with self.subTest(label=label):
+                self.assertEqual(
+                    self.extractor._parse_submission_status(label),
+                    SubmissionStatus.NOT_SUBMITTED,
+                )
+        self.assertEqual(
+            self.extractor._parse_submission_status("Submitted (Ungraded)"),
+            SubmissionStatus.SUBMITTED,
+        )
