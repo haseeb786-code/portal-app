@@ -26,6 +26,32 @@ class TestAcademicMonitor(unittest.TestCase):
         except Exception:
             pass
 
+    def test_activity_description_and_attachment_changes(self):
+        self.db.upsert_course(Course("c1", "Design"))
+        activity = AcademicActivity(
+            "a1", "c1", "Design", ActivityType.ASSIGNMENT, "Draft",
+            description="Outline", attachment_url=None,
+        )
+        self.db.upsert_activity(activity)
+        activity.description = "Final brief"
+        activity.attachment_url = ""
+        _, is_new, changes = self.db.upsert_activity(activity)
+        self.assertFalse(is_new)
+        self.assertEqual(changes, {"description": {"old": "Outline", "new": "Final brief"}})
+
+        url = "https://example.org/brief.pdf"
+        activity.attachment_url = url
+        self.assertEqual(self.db.upsert_activity(activity)[2],
+                         {"attachment_url": {"old": "", "new": url}})
+        self.assertEqual(self.db.upsert_activity(activity)[2], {})
+
+        activity.description = ""
+        activity.attachment_url = ""
+        self.assertEqual(self.db.upsert_activity(activity)[2], {
+            "description": {"old": "Final brief", "new": ""},
+            "attachment_url": {"old": url, "new": ""},
+        })
+
     def test_database_and_deduplication(self):
         """Verify that activities are deduplicated and changes are detected."""
         course = Course(course_id="bNVZvmOP6oqNqgQ9wRY7", name="Design Project (Part-I)", code="SE4912")
