@@ -1,6 +1,7 @@
 import re
 import hashlib
 from datetime import datetime
+from urllib.parse import urljoin, urlsplit
 from typing import List, Optional, Tuple, Dict, Any
 from bs4 import BeautifulSoup
 from core.models import Course, AcademicActivity, ActivityType, SubmissionStatus, PriorityLevel
@@ -398,13 +399,19 @@ class OdoCustExtractor:
         return 999  # safe fallback
 
     def _normalize_url(self, href: str) -> str:
-        if not href:
+        href = (href or "").strip()
+        if not href or href.startswith("#"):
             return ""
-        if href.startswith("/"):
-            return f"{self.base_url}{href}"
-        if "odoo.cust.edu.pk" in href:
-            return href.replace("https://odoo.cust.edu.pk", self.base_url).replace("http://odoo.cust.edu.pk", self.base_url)
-        return href
+        try:
+            link = urlsplit(urljoin(self.base_url + "/", href))
+        except ValueError:
+            return ""
+        if link.scheme not in ("http", "https") or not link.hostname:
+            return ""
+        if link.hostname == "odoo.cust.edu.pk":
+            base = urlsplit(self.base_url)
+            link = link._replace(scheme=base.scheme, netloc=base.netloc)
+        return link.geturl()
 
     def _generate_id(self, course_id: str, act_type: str, title: str, date_hint: str) -> str:
         raw = f"{course_id}:{act_type}:{title.strip().lower()}:{date_hint.strip()}"
