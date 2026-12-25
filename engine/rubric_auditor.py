@@ -280,9 +280,18 @@ class RubricAuditor:
 
         coverage = max(0, 100 - len(missing_items) * 12 - len(formatting_issues) * 5)
 
+        shown_missing = missing_items[:10]
+        shown_formatting = formatting_issues[:5]
+        missing_summary = f"{len(missing_items)} missing rubric items"
+        formatting_summary = f"{len(formatting_issues)} formatting issues"
+        if len(shown_missing) < len(missing_items):
+            missing_summary += f" (showing top {len(shown_missing)})"
+        if len(shown_formatting) < len(formatting_issues):
+            formatting_summary += f" (showing top {len(shown_formatting)})"
+
         summary = (
             f"Heuristic audit complete for {filename}. "
-            f"Found {len(missing_items)} missing rubric items and {len(formatting_issues)} formatting issues. "
+            f"Found {missing_summary} and {formatting_summary}. "
             f"Coverage score: {coverage}/100."
         )
 
@@ -290,8 +299,8 @@ class RubricAuditor:
             "draft_file": filename,
             "assignment_file": "",
             "audit_result": summary,
-            "missing_items": missing_items[:10],
-            "formatting_issues": formatting_issues[:5],
+            "missing_items": shown_missing,
+            "formatting_issues": shown_formatting,
             "coverage_score": coverage,
             "audited_at": datetime.now().isoformat(),
             "method": "heuristic"
