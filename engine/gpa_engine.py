@@ -140,9 +140,11 @@ class GPAEngine:
     ) -> List[Dict[str, Any]]:
         """Returns a breakdown of marks needed in Final Exam for all possible grades."""
         results = []
-        for target in ["A", "A-", "B+", "B", "B-", "C+", "C"]:
+        for threshold in CUST_GRADING_SCALE:
+            if threshold.letter == "F":
+                continue
             res = GPAEngine.calculate_marks_needed_in_final(
-                sessional_obtained, sessional_total, final_exam_total, target
+                sessional_obtained, sessional_total, final_exam_total, threshold.letter
             )
             results.append(res)
         return results
