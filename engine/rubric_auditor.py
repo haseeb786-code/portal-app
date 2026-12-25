@@ -197,8 +197,13 @@ class RubricAuditor:
         import re
 
         # Coverage score
-        score_m = re.search(r'COVERAGE_SCORE:\s*(\d+)', raw)
-        coverage_score = int(score_m.group(1)) if score_m else 50
+        score_m = re.search(r'COVERAGE_SCORE:\s*([+-]?\d+)', raw)
+        coverage_score = max(0, min(100, int(score_m.group(1)))) if score_m else 50
+        placeholders = {"none", "n/a", "nil", "no missing items", "no issues",
+                        "no issues found", "no formatting issues"}
+
+        def meaningful_item(line):
+            return bool(line) and line.rstrip(".").strip().casefold() not in placeholders
 
         # Missing items
         missing_block = re.search(r'MISSING_ITEMS:\s*\n(.*?)(?:FORMATTING_ISSUES:|$)', raw, re.S)
@@ -206,7 +211,7 @@ class RubricAuditor:
         if missing_block:
             for line in missing_block.group(1).strip().split("\n"):
                 line = line.strip().lstrip("-").strip()
-                if line and len(line) > 3:
+                if meaningful_item(line):
                     missing_items.append(line)
 
         # Formatting issues
@@ -215,7 +220,7 @@ class RubricAuditor:
         if fmt_block:
             for line in fmt_block.group(1).strip().split("\n"):
                 line = line.strip().lstrip("-").strip()
-                if line and len(line) > 3:
+                if meaningful_item(line):
                     formatting_issues.append(line)
 
         # Quick summary
