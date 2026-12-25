@@ -46,6 +46,12 @@ class ReminderConfigTests(unittest.TestCase):
         self.task.reminders_sent.append(2)
         self.assertEqual(engine.evaluate_reminders(), [])
 
+    def test_late_submission_stops_reminders_after_deadline_extension(self):
+        engine = self.engine_for([6])
+        self.assertEqual(engine.evaluate_reminders(), [(self.task, 6)])
+        self.task.submission_status = SubmissionStatus.LATE_SUBMITTED
+        self.assertEqual(engine.evaluate_reminders(), [])
+
     def test_default_schedule_still_uses_six_hour_window(self):
         engine = self.engine_for([72, 48, 24, 12, 6, 3, 1])
         self.assertEqual(engine.evaluate_reminders(), [(self.task, 6)])
