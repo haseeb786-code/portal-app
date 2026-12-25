@@ -97,7 +97,12 @@ class GPAEngine:
         # Preserve exact cutoffs such as 68% of 75, which floats can push above 51.
         total_marks = Decimal(str(sessional_total)) + Decimal(str(final_exam_total))
         needed_total_marks = Decimal(str(target_pct)) * total_marks / 100
-        needed_in_final = float(needed_total_marks - Decimal(str(sessional_obtained)))
+        deficit = needed_total_marks - Decimal(str(sessional_obtained))
+        needed_in_final = float(deficit)
+        # Keep at least one decimal without rounding a small shortfall down to zero.
+        marks_text = format(deficit.normalize(), "f")
+        if "." not in marks_text:
+            marks_text += ".0"
 
         # Calculate max possible percentage if student gets full marks in final
         max_possible_pct = ((sessional_obtained + final_exam_total) / total_possible) * 100.0
@@ -122,7 +127,7 @@ class GPAEngine:
             "max_reachable_percentage": round(max_possible_pct, 1),
             "status_message": (
                 f"You already secured {target_letter}!" if already_secured else
-                f"Need {round(needed_in_final, 1)}/{str(final_exam_total).removesuffix('.0')} ({round(needed_final_pct, 1)}%) in Final Exam." if is_achievable else
+                f"Need {marks_text}/{str(final_exam_total).removesuffix('.0')} ({round(needed_final_pct, 1)}%) in Final Exam." if is_achievable else
                 f"Cannot reach {target_letter}. Maximum possible grade is {max_possible_grade} ({round(max_possible_pct, 1)}%)."
             )
         }
