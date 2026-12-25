@@ -99,14 +99,14 @@ class DocumentDownloader:
         cd = response.headers.get("Content-Disposition", "")
         if cd:
             # Handle filename*=UTF-8''...
-            match_star = re.search(r"filename\*\s*=\s*(?:UTF-8'')?([^;\r\n]+)", cd, re.I)
+            match_star = re.search(r"(?:^|;)\s*filename\*\s*=\s*(?:UTF-8'')?([^;\r\n]+)", cd, re.I)
             if match_star:
                 fn = urllib.parse.unquote(match_star.group(1).strip().strip('"\''))
                 if fn:
                     return self._sanitize_filename(fn)
 
             # Handle filename="..."
-            match = re.search(r'filename\s*=\s*"?([^";\r\n]+)"?', cd, re.I)
+            match = re.search(r'(?:^|;)\s*filename\s*=\s*"?([^";\r\n]+)"?', cd, re.I)
             if match:
                 fn = match.group(1).strip().strip('"\'')
                 if fn:
@@ -129,7 +129,7 @@ class DocumentDownloader:
         elif content_type in ("application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/msword"):
             ext = ".docx"
 
-        if not base_title.endswith(ext):
+        if not base_title.lower().endswith(ext.lower()):
             base_title += ext
 
         return base_title
