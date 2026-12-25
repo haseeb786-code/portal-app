@@ -500,6 +500,40 @@ class TestAcademicMonitor(unittest.TestCase):
         self.assertEqual(extracted["terms"][0]["courses"][0]["grade"], "C")
         print("[PASS] test_academic_results_extractor PASSED")
 
+    def test_academic_results_uppercase_headers(self):
+        """Keep uppercase headers out of the semester and course results."""
+        sample_results_html = """
+        <table>
+            <tr><th>TERM</th><th>Grade Points</th><th>Cumulative GP</th><th>Attempted CH</th><th>Earned CH</th><th>Cumulative CH</th><th>SGPA</th><th>CGPA</th></tr>
+            <tr><td>Fall 2026</td><td>45.00</td><td>45.00</td><td>15.0</td><td>15.0</td><td>15.0</td><td>3.00</td><td>3.00</td></tr>
+            <tr><th>COURSE</th><th>Credit Hours</th><th>Grade Pts</th><th>Final Grade</th></tr>
+            <tr><td>Software Engineering</td><td>3.0</td><td>12.0</td><td>A</td></tr>
+        </table>
+        """
+        extracted = self.extractor.parse_academic_results(sample_results_html)
+        self.assertEqual(extracted["latest_term"], "Fall 2026")
+        self.assertEqual(len(extracted["terms"]), 1)
+        self.assertEqual(extracted["terms"][0]["courses"], [
+            {"course": "Software Engineering", "credit_hours": 3.0, "grade_points": 12.0, "grade": "A"}
+        ])
+
+    def test_academic_results_comma_formatted_numbers(self):
+        """Parse grouped numeric cells rather than silently dropping the term."""
+        sample_results_html = """
+        <table>
+            <tr><th>TERM</th><th>Grade Points</th><th>Cumulative GP</th><th>Attempted CH</th><th>Earned CH</th><th>Cumulative CH</th><th>SGPA</th><th>CGPA</th></tr>
+            <tr><td>Fall 2026</td><td>45.00</td><td>1,045.00</td><td>15.0</td><td>15.0</td><td>104.0</td><td>3.00</td><td>2.95</td></tr>
+            <tr><th>COURSE</th><th>Credit Hours</th><th>Grade Pts</th><th>Final Grade</th></tr>
+            <tr><td>Software Engineering</td><td>3.0</td><td>12.0</td><td>A</td></tr>
+        </table>
+        """
+        extracted = self.extractor.parse_academic_results(sample_results_html)
+        self.assertEqual(extracted["current_cgpa"], 2.95)
+        self.assertEqual(extracted["latest_sgpa"], 3.0)
+        self.assertEqual(extracted["completed_credits"], 104)
+        self.assertEqual(extracted["terms"][0]["cumulative_gp"], 1045.0)
+        self.assertEqual(extracted["terms"][0]["courses"][0]["course"], "Software Engineering")
+
     def test_rubric_upload_and_audit_api(self):
         """Test direct draft upload and rubric audit via FastAPI endpoint."""
         from fastapi.testclient import TestClient
