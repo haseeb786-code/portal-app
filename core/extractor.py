@@ -429,11 +429,15 @@ class OdoCustExtractor:
             return None
         cleaned = re.sub(r'(\d+)(st|nd|rd|th)', r'\1', date_str).strip()
         cleaned = re.sub(r'\s+', ' ', cleaned)
+        cleaned = re.sub(r'\bSept\b\.?', 'Sep', cleaned, flags=re.IGNORECASE)
         
         formats = [
+            "%Y-%m-%d %I:%M:%S %p",
+            "%Y-%m-%d %I:%M %p",
             "%Y-%m-%d %H:%M:%S",
             "%Y-%m-%d %H:%M",
             "%Y-%m-%d",
+            "%d-%m-%Y %I:%M %p",
             "%d-%m-%Y %H:%M:%S",
             "%d-%m-%Y %H:%M",
             "%d-%m-%Y",
