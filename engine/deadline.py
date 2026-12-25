@@ -6,8 +6,9 @@ from core.database import Database
 class DeadlineEngine:
     def __init__(self, db: Database, reminder_hours: Optional[List[int]] = None):
         self.db = db
-        # Sorted in descending order: e.g. [72, 48, 24, 12, 6, 3, 1]
-        self.reminder_hours = sorted(reminder_hours or [72, 48, 24, 12, 6, 3, 1], reverse=True)
+        if reminder_hours is None:
+            reminder_hours = [72, 48, 24, 12, 6, 3, 1]
+        self.reminder_hours = sorted({h for h in reminder_hours if h > 0}, reverse=True)
 
     def evaluate_reminders(self) -> List[Tuple[AcademicActivity, int]]:
         """

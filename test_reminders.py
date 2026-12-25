@@ -4,8 +4,21 @@ from datetime import datetime, timedelta
 from unittest.mock import Mock, patch
 
 import config
+from engine.deadline import DeadlineEngine
 from core.models import AcademicActivity, ActivityType, SubmissionStatus
 from engine.monitor import AcademicMonitorAgent
+
+
+class ReminderIntervalTests(unittest.TestCase):
+    def test_unique_positive_intervals_in_descending_order(self):
+        engine = DeadlineEngine(None, [12, 24, 0, -6, 24])
+        self.assertEqual(engine.reminder_hours, [24, 12])
+
+    def test_only_none_selects_the_default_schedule(self):
+        self.assertEqual(DeadlineEngine(None).reminder_hours, [72, 48, 24, 12, 6, 3, 1])
+        for intervals in ([], [0, -1]):
+            with self.subTest(intervals=intervals):
+                self.assertEqual(DeadlineEngine(None, intervals).reminder_hours, [])
 
 
 class ReminderConfigTests(unittest.TestCase):
