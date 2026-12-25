@@ -1,6 +1,12 @@
-from datetime import datetime
+import re
 from typing import Optional, Dict, Any
 from core.models import AcademicActivity, ActivityType, PriorityLevel, SubmissionStatus
+
+URGENT_WORDS = re.compile(
+    r"\b(?:urgent|mandatory|important|immediate|cancelled|postponed|defense|symposium|final list)\b",
+    re.IGNORECASE,
+)
+
 
 class PriorityClassifier:
     @staticmethod
@@ -39,9 +45,7 @@ class PriorityClassifier:
                 return PriorityLevel.HIGH
 
         # 3. Urgency keywords in title or description
-        urgent_keywords = ["urgent", "mandatory", "important", "immediate", "cancelled", "postponed", "defense", "symposium", "final list"]
-        combined_text = f"{activity.title} {activity.description}".lower()
-        if any(w in combined_text for w in urgent_keywords):
+        if URGENT_WORDS.search(activity.title) or URGENT_WORDS.search(activity.description or ""):
             if hours is not None and hours <= 48:
                 return PriorityLevel.CRITICAL
             return PriorityLevel.HIGH
