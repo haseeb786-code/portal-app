@@ -1,5 +1,6 @@
 import os
 import zipfile
+import tempfile
 import logging
 from typing import Optional
 
@@ -111,14 +112,10 @@ class DocumentParser:
             for name in namelist:
                 sub_ext = os.path.splitext(name)[1].lower()
                 if sub_ext in ('.pdf', '.docx', '.xlsx', '.txt', '.csv'):
-                    # Extract to temp in memory or temp file
-                    extracted_path = z.extract(name, path=os.path.dirname(file_path))
-                    try:
+                    # Archive paths never determine a destination beside the user's files.
+                    with tempfile.TemporaryDirectory(prefix="odocust-attachment-") as directory:
+                        extracted_path = os.path.join(directory, "document" + sub_ext)
+                        with open(extracted_path, "wb") as output:
+                            output.write(z.read(name))
                         return DocumentParser.extract_text(extracted_path, max_chars)
-                    finally:
-                        if os.path.exists(extracted_path) and extracted_path != file_path:
-                            try:
-                                os.remove(extracted_path)
-                            except Exception:
-                                pass
         return ""
