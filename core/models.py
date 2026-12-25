@@ -83,9 +83,10 @@ class AcademicActivity:
         if not self.deadline:
             return "No deadline specified"
         diff = self.deadline - datetime.now()
-        total_seconds = int(diff.total_seconds())
-        if total_seconds < 0:
+        seconds = diff.total_seconds()
+        if seconds < 0:
             return "⚠️ Overdue"
+        total_seconds = int(seconds)
         
         days = total_seconds // 86400
         hours = (total_seconds % 86400) // 3600
