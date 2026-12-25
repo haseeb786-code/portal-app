@@ -66,3 +66,15 @@ class FinalExamBoundaryTests(unittest.TestCase):
                 result = GPAEngine.calculate_marks_needed_in_final(42, 60, total, "B")
                 self.assertEqual(result["final_exam_total"], total)
                 self.assertIn(f"/{denominator} (", result["status_message"])
+
+
+class ProjectionTests(unittest.TestCase):
+    def test_unknown_expected_grade_names_the_bad_value(self):
+        with self.assertRaisesRegex(ValueError, "Z"):
+            GPAEngine.project_cgpa(3, 90, [{"credits": 3, "expected_grade": "Z"}])
+
+    def test_projection_accepts_zero_and_normalized_grades(self):
+        for grade, points in [("F", 0.0), (" b+ ", 3.33)]:
+            with self.subTest(grade=grade):
+                result = GPAEngine.project_cgpa(3, 90, [{"credits": 3, "expected_grade": grade}])
+                self.assertEqual(result["semester_gpa"], points)

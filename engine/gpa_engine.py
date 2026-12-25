@@ -187,8 +187,10 @@ class GPAEngine:
         for c in semester_courses:
             grade = c.get("expected_grade", "B")
             credits = c.get("credits", 3)
-            # Find grade point
-            _, gpa_point = GPAEngine.percentage_to_grade(GPAEngine.grade_point_to_min_percentage(grade))
+            minimum = GPAEngine.grade_point_to_min_percentage(grade)
+            if minimum is None:
+                raise ValueError(f"Invalid expected grade: {grade!r}")
+            _, gpa_point = GPAEngine.percentage_to_grade(minimum)
             total_sem_quality_points += (gpa_point * credits)
 
         semester_gpa = round(total_sem_quality_points / total_sem_credits, 2)
