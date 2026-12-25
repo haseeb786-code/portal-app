@@ -419,13 +419,15 @@ class OdoCustExtractor:
 
     def _parse_submission_status(self, text: str) -> SubmissionStatus:
         t = text.lower().strip()
-        # Both negative labels also contain the positive substring "submitted".
-        if re.search(r"\b(?:not|un)\s*submitted\b", t):
+        if re.search(r"\b(?:(?:not|un)\s*submitted|not\s+completed|incomplete)\b", t):
             return SubmissionStatus.NOT_SUBMITTED
         if any(w in t for w in ["submitted", "uploaded", "done", "completed", "received"]):
             if "late" in t:
                 return SubmissionStatus.LATE_SUBMITTED
             return SubmissionStatus.SUBMITTED
+        # A submitted item can still be awaiting grading.
+        if re.search(r"\b(?:not\s+graded|ungraded)\b", t):
+            return SubmissionStatus.NOT_SUBMITTED
         if any(w in t for w in ["pending", "missing", "due"]):
             return SubmissionStatus.NOT_SUBMITTED
         if any(w in t for w in ["graded", "checked", "evaluated"]):
