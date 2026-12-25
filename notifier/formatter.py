@@ -139,7 +139,9 @@ Please verify your portal submission immediately:
         if upcoming_items:
             lines.append("\n⏰ *Upcoming Deadlines:*")
             for item in upcoming_items[:6]:
-                lines.append(f"• {item.course_name} — {item.title} ({item.remaining_str()} left)")
+                remaining = item.remaining_str()
+                suffix = "" if remaining in ("⚠️ Overdue", "Due right now!", "No deadline specified") else " left"
+                lines.append(f"• {item.course_name} — {item.title} ({remaining}{suffix})")
         else:
             lines.append("\n⏰ *Upcoming Deadlines:* No immediate deadlines today! 🎉")
 
