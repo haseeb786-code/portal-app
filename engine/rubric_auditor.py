@@ -311,8 +311,17 @@ class RubricAuditor:
         }
 
     @staticmethod
+    def _escape_markdown(value: Any) -> str:
+        """Escape Telegram legacy Markdown control characters in dynamic text."""
+        text = str(value or "")
+        for ch in ("*", "_", "`"):
+            text = text.replace(ch, f"\\{ch}")
+        return text
+
+    @staticmethod
     def format_telegram_alert(audit: Dict[str, Any]) -> str:
         """Formats a rubric audit result as a Telegram message."""
+        esc = RubricAuditor._escape_markdown
         score = audit.get("coverage_score", 0)
         emoji = "🔴" if score < 50 else ("🟡" if score < 80 else "🟢")
         missing = audit.get("missing_items", [])
@@ -320,19 +329,19 @@ class RubricAuditor:
 
         msg = (
             f"{emoji} *Pre-Submission Rubric Audit*\n"
-            f"📄 File: `{audit.get('draft_file', 'Unknown')}`\n"
+            f"📄 File: `{esc(audit.get('draft_file', 'Unknown'))}`\n"
             f"📊 Coverage Score: *{score}/100*\n\n"
         )
 
         if missing:
             msg += "❌ *Missing Items:*\n"
             for item in missing[:5]:
-                msg += f"  • {item}\n"
+                msg += f"  • {esc(item)}\n"
 
         if fmt_issues:
             msg += "\n⚠️ *Formatting Issues:*\n"
             for issue in fmt_issues[:3]:
-                msg += f"  • {issue}\n"
+                msg += f"  • {esc(issue)}\n"
 
-        msg += f"\n💬 _{audit.get('audit_result', '')}_ "
+        msg += f"\n💬 _{esc(audit.get('audit_result', ''))}_ "
         return msg.strip()

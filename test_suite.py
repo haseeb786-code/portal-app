@@ -459,6 +459,23 @@ class TestAcademicMonitor(unittest.TestCase):
             if os.path.exists(draft_path):
                 os.remove(draft_path)
 
+    def test_rubric_telegram_alert_escapes_markdown(self):
+        """Dynamic fields in format_telegram_alert must escape *, _, and `."""
+        from engine.rubric_auditor import RubricAuditor
+
+        audit = {
+            "draft_file": "my_final*report`_v1.docx",
+            "coverage_score": 65,
+            "missing_items": ["Missing *Methodology* section_2"],
+            "formatting_issues": ["Check_header `formatting`"],
+            "audit_result": "Needs_work on *section* `2`",
+        }
+        alert = RubricAuditor.format_telegram_alert(audit)
+        self.assertIn(r"my\_final\*report\`\_v1.docx", alert)
+        self.assertIn(r"Missing \*Methodology\* section\_2", alert)
+        self.assertIn(r"Check\_header \`formatting\`", alert)
+        self.assertIn(r"Needs\_work on \*section\* \`2\`", alert)
+
     def test_academic_results_extractor(self):
         """Test extraction of official semester results and CGPA from portal HTML."""
         sample_results_html = """
