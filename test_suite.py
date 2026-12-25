@@ -337,13 +337,12 @@ class TestAcademicMonitor(unittest.TestCase):
                 for name, obt, tot in data
             ]
 
-        # SAFE: obtained 50/60 out of 60-mark sessional → buffer = 51 - 50 = 1? 
-        # Actually 51 needed for A, obtained 50 → buffer=1 → CRITICAL
-        # Use higher obtained for SAFE:
-        entries_safe = make_entries([("Quiz 1", 18, 20), ("Assignment 1", 17, 20), ("Midterm", 15, 20)])
-        result_safe = MarginGuard.compute_margin(entries_safe, sessional_total=60)
-        self.assertEqual(result_safe["obtained_total"], 50)
-        self.assertIn(result_safe["alert_level"], ["safe", "warning", "critical"])
+        # 50/60 after all components cannot reach the 51/60 A threshold.
+        entries_finished = make_entries([("Quiz 1", 18, 20), ("Assignment 1", 17, 20), ("Midterm", 15, 20)])
+        result_finished = MarginGuard.compute_margin(entries_finished, sessional_total=60)
+        self.assertEqual(result_finished["obtained_total"], 50)
+        self.assertEqual(result_finished["marks_buffer"], 0)
+        self.assertEqual(result_finished["alert_level"], "critical")
 
         # Test that empty entries → safe with full buffer
         result_empty = MarginGuard.compute_margin([])
@@ -354,6 +353,8 @@ class TestAcademicMonitor(unittest.TestCase):
         entries_critical = make_entries([("Quiz 1", 2, 10), ("Quiz 2", 1, 10), ("Midterm", 3, 10)])
         result_critical = MarginGuard.compute_margin(entries_critical, sessional_total=60)
         self.assertLess(result_critical["current_pct"], 30)
+        self.assertEqual(result_critical["alert_level"], "critical")
+        self.assertEqual(result_critical["marks_buffer"], 0)
 
         # Test DB persistence for course marks
         self.db.upsert_course_mark("c1", "Test Course", "Quiz 1", "quiz", 18.0, 20.0)
@@ -508,7 +509,10 @@ class TestAcademicMonitor(unittest.TestCase):
         cloud_entry = next(c for c in courses if c["course_id"] == "c_cloud")
         self.assertTrue(ml_entry["has_marks"])
         self.assertEqual(len(ml_entry["components"]), 1)
+        self.assertEqual(ml_entry["marks_buffer"], 8)
+        self.assertEqual(ml_entry["alert_level"], "warning")
         self.assertFalse(cloud_entry["has_marks"])
+        self.assertEqual(cloud_entry["alert_level"], "safe")
         self.assertGreater(cloud_entry["marks_buffer"], 0)
         print("[PASS] test_margin_report_all_courses_api PASSED")
 

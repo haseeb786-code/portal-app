@@ -7,9 +7,9 @@ a student's total sessional percentage drops below 85% (grade A boundary).
 
 Alert levels
 ------------
-  🔴 CRITICAL  — fewer than 6 marks of buffer remaining
-  🟡 WARNING   — 6-14 marks of buffer remaining
-  🟢 SAFE      — 15+ marks of buffer remaining
+  🔴 CRITICAL  — 6 or fewer marks of buffer remaining
+  🟡 WARNING   — more than 6 and up to 15 marks of buffer remaining
+  🟢 SAFE      — more than 15 marks of buffer remaining
 """
 
 import logging
@@ -110,19 +110,21 @@ class MarginGuard:
         # Marks needed in the FULL sessional to reach A boundary
         marks_needed_for_A = (CUST_A_BOUNDARY / 100.0) * sessional_total  # e.g. 51 out of 60
 
-        # Marks still needed from remaining components to reach that target
-        marks_buffer = max(0.0, marks_needed_for_A - obtained)
+        # Marks that can still be lost while reaching the target.
+        max_reachable = obtained + remaining_sessional
+        marks_buffer = max(0.0, max_reachable - marks_needed_for_A)
 
         # Current percentage within entered components
         current_pct = (obtained / possible * 100.0) if possible > 0 else 0.0
 
         # Determine alert level
-        if marks_buffer <= CRITICAL_BUFFER and remaining_sessional < marks_buffer:
+        if max_reachable < marks_needed_for_A:
             alert_level = "critical"
+            marks_still_needed = marks_needed_for_A - obtained
             message = (
-                f"CRITICAL: You need {marks_buffer:.1f} more marks in remaining "
-                f"{remaining_sessional:.0f} sessional marks to keep an A. "
-                f"Nearly impossible — act now."
+                f"CRITICAL: You need {marks_still_needed:.1f} more marks, but only "
+                f"{remaining_sessional:.1f} sessional marks remain. "
+                f"The A sessional threshold is no longer reachable."
             )
         elif marks_buffer <= CRITICAL_BUFFER:
             alert_level = "critical"
