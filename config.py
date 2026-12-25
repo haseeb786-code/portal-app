@@ -15,7 +15,18 @@ ODOCUST_SESSION_ID = os.getenv("ODOCUST_SESSION_ID", "")  # Optional direct cook
 
 # Monitoring Configuration
 CHECK_INTERVAL_MINUTES = int(os.getenv("CHECK_INTERVAL_MINUTES", "15"))
-REMINDER_HOURS = [int(h.strip()) for h in os.getenv("REMINDER_HOURS", "72,48,24,12,6,3,1").split(",")]
+DEFAULT_REMINDER_HOURS = [72, 48, 24, 12, 6, 3, 1]
+
+
+def parse_reminder_hours(raw):
+    if raw is None or not str(raw).strip():
+        return list(DEFAULT_REMINDER_HOURS)
+    hours = [int(token) for token in str(raw).split(",") if token.strip()]
+    hours = [hour for hour in hours if hour > 0]
+    return hours or list(DEFAULT_REMINDER_HOURS)
+
+
+REMINDER_HOURS = parse_reminder_hours(os.getenv("REMINDER_HOURS", "72,48,24,12,6,3,1"))
 
 # WhatsApp Configuration
 WHATSAPP_ENABLED = os.getenv("WHATSAPP_ENABLED", "true").lower() in ("true", "1", "yes")
