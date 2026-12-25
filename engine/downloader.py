@@ -142,6 +142,9 @@ class DocumentDownloader:
             return ""
         # Remove illegal filename chars
         cleaned = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', name)
-        # Collapse whitespace/underscores
-        cleaned = re.sub(r'[\s_]+', ' ', cleaned).strip('. ')
+        cleaned = re.sub(r'\s+', ' ', cleaned).strip('. ')
+        # Windows reserves these names even when followed by an extension.
+        stem = cleaned.partition(".")[0].rstrip()
+        if re.fullmatch(r"CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]", stem, re.IGNORECASE):
+            cleaned = "_" + cleaned
         return cleaned[:150]
