@@ -65,6 +65,8 @@ class GPAEngine:
           Total Percentage = (sessional_obtained + marks_in_final) / (sessional_total + final_exam_total) * 100
         """
         target_pct = GPAEngine.grade_point_to_min_percentage(target_letter)
+        if target_pct is not None:
+            target_letter = target_letter.strip().upper()
         total_possible = sessional_total + final_exam_total
         invalid_marks = (
             sessional_obtained < 0 or sessional_total < 0 or final_exam_total < 0
