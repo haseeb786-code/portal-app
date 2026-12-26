@@ -44,6 +44,8 @@ class GPAEngine:
     @staticmethod
     def grade_point_to_min_percentage(letter_grade: str) -> Optional[float]:
         """Return the minimum percentage or None for an unknown grade."""
+        if not isinstance(letter_grade, str):
+            return None
         letter = letter_grade.upper().strip()
         for threshold in CUST_GRADING_SCALE:
             if threshold.letter.upper() == letter:
