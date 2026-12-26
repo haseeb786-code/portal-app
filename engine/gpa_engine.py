@@ -1,4 +1,5 @@
 import logging
+import math
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import List, Dict, Any, Optional, Tuple
@@ -71,16 +72,17 @@ class GPAEngine:
             target_letter = target_letter.strip().upper()
         total_possible = sessional_total + final_exam_total
         invalid_marks = (
-            sessional_obtained < 0 or sessional_total < 0 or final_exam_total < 0
+            not all(math.isfinite(value) for value in (sessional_obtained, sessional_total, final_exam_total))
+            or sessional_obtained < 0 or sessional_total < 0 or final_exam_total < 0
             or sessional_obtained > sessional_total
         )
         if target_pct is None or total_possible <= 0 or invalid_marks:
             return {
                 "target_grade": target_letter,
                 "target_percentage": target_pct,
-                "current_sessional": sessional_obtained,
-                "sessional_total": sessional_total,
-                "final_exam_total": final_exam_total,
+                "current_sessional": sessional_obtained if math.isfinite(sessional_obtained) else 0.0,
+                "sessional_total": sessional_total if math.isfinite(sessional_total) else 0.0,
+                "final_exam_total": final_exam_total if math.isfinite(final_exam_total) else 0.0,
                 "marks_needed": 0.0,
                 "percentage_needed_in_final": 0.0,
                 "is_achievable": False,
