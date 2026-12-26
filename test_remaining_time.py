@@ -14,6 +14,11 @@ class RemainingTimeTests(unittest.TestCase):
         for delta, expected in [
             (timedelta(milliseconds=-500), "⚠️ Overdue"),
             (timedelta(), "Due right now!"),
+            (timedelta(milliseconds=500), "< 1 min"),
+            (timedelta(seconds=1), "< 1 min"),
+            (timedelta(seconds=45), "< 1 min"),
+            (timedelta(seconds=59, milliseconds=999), "< 1 min"),
+            (timedelta(minutes=1), "1 min"),
             (timedelta(minutes=45), "45 mins"),
             (timedelta(days=2, hours=3), "2 days 3 hrs"),
         ]:

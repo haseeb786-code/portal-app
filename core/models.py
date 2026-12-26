@@ -86,6 +86,8 @@ class AcademicActivity:
         seconds = diff.total_seconds()
         if seconds < 0:
             return "⚠️ Overdue"
+        if 0 < seconds < 60:
+            return "< 1 min"
         total_seconds = int(seconds)
         
         days = total_seconds // 86400
