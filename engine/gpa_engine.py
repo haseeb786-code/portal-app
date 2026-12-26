@@ -166,9 +166,13 @@ class GPAEngine:
           {"course_name": "Software Quality", "credits": 3, "expected_grade": "B+"},
         ]
         """
-        if completed_credits < 0:
-            raise ValueError("completed_credits must be non-negative")
-        if not 0.0 <= current_cgpa <= 4.0:
+        if (isinstance(completed_credits, bool)
+            or not isinstance(completed_credits, (int, float))
+            or not 0 <= completed_credits < float("inf")):
+            raise ValueError("completed_credits must be non-negative and finite")
+        if (isinstance(current_cgpa, bool)
+            or not isinstance(current_cgpa, (int, float))
+            or not 0.0 <= current_cgpa <= 4.0):
             raise ValueError("current_cgpa must be between 0.0 and 4.0")
         for course in semester_courses:
             credits = course.get("credits", 3)
