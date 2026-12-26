@@ -94,7 +94,9 @@ class RubricAuditor:
         # Extract rubric / assignment text
         rubric_text = assignment_description or ""
         if assignment_file_path and Path(assignment_file_path).exists():
-            rubric_text = DocumentParser.extract_text(assignment_file_path, max_chars=6000)
+            extracted_rubric = DocumentParser.extract_text(assignment_file_path, max_chars=6000)
+            if extracted_rubric and extracted_rubric.strip():
+                rubric_text = extracted_rubric
         
         if not rubric_text:
             rubric_text = self._find_rubric_in_downloads(assignment_title, course_name)
