@@ -166,8 +166,8 @@ class MarginGuard:
             return None
 
         emoji = "🔴" if level == "critical" else "🟡"
-        clean_course = course_name.replace("*", "").replace("_", " ").replace("`", "").replace("[", "").replace("]", "")
-        clean_msg = margin.get('message', '').replace("*", "").replace("_", " ").replace("`", "").replace("[", "").replace("]", "")
+        clean_course = (course_name or "Course").replace("*", "").replace("_", " ").replace("`", "").replace("[", "").replace("]", "")
+        clean_msg = (margin.get('message') or '').replace("*", "").replace("_", " ").replace("`", "").replace("[", "").replace("]", "")
         return (
             f"{emoji} *MARGIN ALERT — {clean_course}*\n"
             f"Obtained: {margin['obtained_total']}/{margin['possible_total']} "
