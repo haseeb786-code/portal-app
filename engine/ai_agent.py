@@ -136,15 +136,15 @@ class AcademicAIAgent:
         q = user_query.lower().strip()
 
         # 1. GPA calculation queries
-        if any(w in q for w in ["gpa", "cgpa", "grade", "marks", "improve", "percentage", "final exam"]):
+        if re.search(r"\b(?:c?gpa|grades?|marks|improve|improvements?|percentages?|final exams?)\b", q):
             return self._handle_gpa_query(q, db_context)
 
         # 2. Deadlines and Pending items
-        if any(w in q for w in ["deadline", "due", "pending", "assignment", "quiz", "what do i have"]):
+        if re.search(r"\b(?:deadlines?|due|overdue|pending|assignments?|quiz(?:zes)?|what do i have)\b", q):
             return self._handle_deadline_query(db_context)
 
         # 3. FYP questions
-        if any(w in q for w in ["fyp", "design project", "symposium", "proposal"]):
+        if re.search(r"\b(?:fyp|design projects?|symposiums?|proposals?)\b", q):
             return self._handle_fyp_query(db_context)
 
         # 4. If Gemini is available and not in backoff, pass the full context for natural answer
