@@ -169,11 +169,11 @@ class TelegramNotifier(BaseWhatsAppNotifier):
         logger.error("No valid Telegram credentials provided.")
         return False
 
-def get_whatsapp_notifier(provider: str, **kwargs) -> BaseWhatsAppNotifier:
+def get_whatsapp_notifier(provider: Optional[str], **kwargs) -> BaseWhatsAppNotifier:
     """
     Factory function to instantiate the selected notification provider.
     """
-    p = provider.lower().strip()
+    p = (provider or "").strip().lower()
     if p == "twilio":
         return TwilioWhatsAppNotifier(
             account_sid=kwargs.get("twilio_account_sid", ""),
