@@ -534,6 +534,23 @@ class TestAcademicMonitor(unittest.TestCase):
         self.assertEqual(extracted["terms"][0]["cumulative_gp"], 1045.0)
         self.assertEqual(extracted["terms"][0]["courses"][0]["course"], "Software Engineering")
 
+    def test_markdown_cgpa_change_sign(self):
+        from unittest.mock import patch
+        from fastapi.testclient import TestClient
+        from dashboard.app import create_dashboard_app
+        from engine.gpa_engine import GPAEngine
+
+        client = TestClient(create_dashboard_app(self.db))
+        for grade, expected in [("B", "(-0.05)"), ("A", "(+0.05)")]:
+            with self.subTest(grade=grade):
+                projection = GPAEngine.project_cgpa(
+                    3.5, 27, [{"course_name": "Example", "credits": 3, "expected_grade": grade}]
+                )
+                with patch.object(GPAEngine, "project_cgpa", return_value=projection):
+                    response = client.get("/api/export/academic-summary?format=markdown")
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(expected, response.text)
+
     def test_rubric_upload_and_audit_api(self):
         """Test direct draft upload and rubric audit via FastAPI endpoint."""
         from fastapi.testclient import TestClient

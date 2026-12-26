@@ -602,7 +602,7 @@ def create_dashboard_app(database: Database, monitor_agent=None) -> FastAPI:
                 f"**Current CGPA:** {current_cgpa:.2f} | **Target GPA:** {target_gpa:.2f} | **Latest SGPA:** {latest_sgpa:.2f} ({latest_term})  ",
                 f"**Cumulative Completed Credits:** {completed_credits} CH\n",
                 "## 📈 GPA Simulation & Projections",
-                f"- **Projected CGPA (Straight A's):** {projection.get('projected_cgpa', current_cgpa):.2f} (+{projection.get('cgpa_change', 0.0):.2f})",
+                f"- **Projected CGPA (Straight A's):** {projection.get('projected_cgpa', current_cgpa):.2f} ({projection.get('cgpa_change', 0.0):+.2f})",
                 f"- **Mathematical Degree Ceiling:** {projection.get('max_possible_cgpa', current_cgpa):.2f}",
                 f"- **Semester GPA Scenario:** {projection.get('semester_gpa', current_cgpa):.2f}\n",
                 "## 🛡️ Sessional Margin Guard (15-Mark Buffer to Grade A)",
