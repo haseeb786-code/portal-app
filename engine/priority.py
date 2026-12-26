@@ -23,15 +23,20 @@ class PriorityClassifier:
         if activity.is_fyp:
             return PriorityLevel.CRITICAL
 
+        completed = activity.submission_status in (
+            SubmissionStatus.SUBMITTED,
+            SubmissionStatus.LATE_SUBMITTED,
+            SubmissionStatus.GRADED,
+        )
+
         # 1. Check for Critical changes (e.g. deadline moved earlier)
-        if changes and "deadline" in changes:
+        if not completed and changes and "deadline" in changes:
             old_dl = changes["deadline"].get("old")
             new_dl = changes["deadline"].get("new")
             if old_dl and new_dl and new_dl < old_dl:
                 return PriorityLevel.CRITICAL
 
         # 2. Check remaining hours if deadline exists
-        completed = activity.submission_status in (SubmissionStatus.SUBMITTED, SubmissionStatus.GRADED)
         remaining = activity.remaining_hours
         # Only unfinished work can be escalated by a nearby deadline.
         hours = None if completed else remaining
