@@ -347,8 +347,13 @@ class AcademicMonitorAgent:
 
         now_time = datetime.now().time()
         try:
-            target_hour, target_min = [int(p) for p in target_time_str.split(":")]
-        except ValueError:
+            parts = target_time_str.split(":")
+            if len(parts) != 2:
+                raise ValueError("Expected HH:MM")
+            target_hour, target_min = int(parts[0]), int(parts[1])
+            if not (0 <= target_hour <= 23 and 0 <= target_min <= 59):
+                raise ValueError("Out of range")
+        except (ValueError, AttributeError):
             target_hour, target_min = 8, 0
 
         # If current time is past the target summary time, send it!
