@@ -452,6 +452,8 @@ class Database:
             conn.commit()
 
     def get_recent_notifications(self, limit: int = 50) -> List[Dict[str, Any]]:
+        if limit <= 0:
+            return []
         with self._get_connection() as conn:
             cursor = conn.execute("SELECT * FROM notifications_log ORDER BY id DESC LIMIT ?", (limit,))
             return [dict(row) for row in cursor.fetchall()]
@@ -590,6 +592,8 @@ class Database:
 
     def get_recent_audits(self, limit: int = 20) -> List[Dict[str, Any]]:
         """Returns most recent rubric audits."""
+        if limit <= 0:
+            return []
         with self._get_connection() as conn:
             cursor = conn.execute(
                 "SELECT * FROM rubric_audits ORDER BY id DESC LIMIT ?", (limit,)
