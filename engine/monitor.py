@@ -180,8 +180,11 @@ class AcademicMonitorAgent:
                 # Upsert into database and check for diffs
                 saved_activity, is_new, changes = self.db.upsert_activity(activity)
 
-                # Classify Priority (FYP is automatically CRITICAL)
-                saved_activity.priority = PriorityClassifier.classify(saved_activity, changes)
+                # Classify after change detection and persist just the new priority.
+                classified_priority = PriorityClassifier.classify(saved_activity, changes)
+                if classified_priority != saved_activity.priority:
+                    self.db.update_activity_priority(saved_activity.activity_id, classified_priority)
+                    saved_activity.priority = classified_priority
 
                 if is_new:
                     cycle_stats["new_activities"] += 1
