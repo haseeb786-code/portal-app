@@ -110,6 +110,9 @@ class DocumentParser:
         with zipfile.ZipFile(file_path, 'r') as z:
             namelist = z.namelist()
             for name in namelist:
+                parts = name.split("/")
+                if name.endswith("/") or "__MACOSX" in parts or parts[-1].startswith("._"):
+                    continue
                 sub_ext = os.path.splitext(name)[1].lower()
                 if sub_ext in ('.pdf', '.docx', '.xlsx', '.txt', '.csv'):
                     # Archive paths never determine a destination beside the user's files.
@@ -117,5 +120,7 @@ class DocumentParser:
                         extracted_path = os.path.join(directory, "document" + sub_ext)
                         with open(extracted_path, "wb") as output:
                             output.write(z.read(name))
-                        return DocumentParser.extract_text(extracted_path, max_chars)
+                        text = DocumentParser.extract_text(extracted_path, max_chars)
+                        if text.strip():
+                            return text
         return ""
