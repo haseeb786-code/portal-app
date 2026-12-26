@@ -22,7 +22,9 @@ class DeadlineEngine:
 
         for activity in all_activities:
             # 1. Skip if already submitted or graded
-            if activity.submission_status in (SubmissionStatus.SUBMITTED, SubmissionStatus.GRADED):
+            if activity.submission_status in (
+                SubmissionStatus.SUBMITTED, SubmissionStatus.LATE_SUBMITTED, SubmissionStatus.GRADED
+            ):
                 continue
 
             # 2. Skip if no deadline or already overdue past 24 hours
