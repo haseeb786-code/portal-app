@@ -4,6 +4,25 @@ All notable changes to **ODOCUST Academic Portal Monitor (`portal-app`)** are do
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-26
+
+### Fixed
+- Persisted classified activity priorities in SQLite before returning from `AcademicMonitorAgent.run_check_cycle` (#121).
+- Calculated true droppable `marks_buffer` when `MarginGuard.compute_margin` receives empty grade entries (#124).
+- Included Markdown (`.md`) drafts in ordered submission folder scans in `RubricAuditor.scan_submissions_folder` (#125).
+- Kept completed/submitted/late-submitted assignments out of deadline-moved-earlier escalation in `PriorityClassifier.classify` (#131).
+- Handled timezone-aware `datetime` deadlines cleanly in `AcademicActivity.remaining_hours`, `is_overdue`, and `remaining_str()` (#132).
+- Preserved `assignment_description` fallback in `RubricAuditor.audit_draft` when an attached file yields empty text (#133).
+- Returned `None` cleanly for non-string grades in `GPAEngine.grade_point_to_min_percentage` (#134).
+
+### Documentation & Tooling
+- Enabled GitHub Discussions and added CodeQL, Release, and Contributors status badges to `README.md` (#123).
+- Updated GitHub Actions workflows via Dependabot (#118, #119, #120).
+
+### Community Contributors (21 External Contributors Merged!)
+Huge thank you to all 21 external contributors who have shipped fixes and tests to `portal-app`:
+`@AAD0098`, `@BloomCreativeGB`, `@Dezijer`, `@KecenLi`, `@SHREYASJHA148`, `@Saadia751`, `@Shiva-Chunbuk`, `@Thisismeyassine`, `@YousufJumani`, `@aaqilmohamedkt`, `@anushkasingh-commits`, `@elmehdibajji45-lang`, `@jayantkjais`, `@jeremyjpj0916`, `@k48561276-a11y`, `@karabarez`, `@kasapdev`, `@leofratu`, `@piyushkumarr16`, `@senarais`, and `@shi1720`.
+
 ## [1.0.0] - 2026-12-26
 
 First tagged community release featuring 30+ merged fixes and regression suites from 16+ open-source contributors, automated GitHub Actions CI, CodeQL security scanning, and full offline testability.

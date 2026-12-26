@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "odocust-portal-monitor"
-version = "1.0.0"
+version = "1.1.0"
 description = "Autonomous academic portal monitor, CUST GPA & final-exam simulator, sessional margin guard, rubric auditor, and FastAPI dashboard."
 readme = "README.md"
 license = {text = "MIT"}
