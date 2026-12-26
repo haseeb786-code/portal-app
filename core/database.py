@@ -335,6 +335,12 @@ class Database:
             conn.commit()
             return activity, is_new, changes
 
+    def update_activity_priority(self, activity_id: str, priority: PriorityLevel):
+        with self._get_connection() as conn:
+            conn.execute("UPDATE activities SET priority = ? WHERE activity_id = ?",
+                         (priority.value, activity_id))
+            conn.commit()
+
     def update_activity_local_file(self, activity_id: str, local_path: str):
         with self._get_connection() as conn:
             conn.execute("UPDATE activities SET local_file_path = ? WHERE activity_id = ?", (local_path, activity_id))
