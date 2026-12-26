@@ -69,6 +69,21 @@ class FinalExamBoundaryTests(unittest.TestCase):
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_projection_rejects_invalid_course_credits(self):
+        for credits in (None, True, False, "3", 0, -1, float("nan"), float("inf")):
+            with self.subTest(credits=credits), self.assertRaisesRegex(ValueError, "credits"):
+                GPAEngine.project_cgpa(3, 90, [{"credits": credits, "expected_grade": "A"}])
+
+    def test_projection_rejects_non_string_and_blank_grades(self):
+        for grade in (None, 4, True, "", "   "):
+            with self.subTest(grade=grade), self.assertRaisesRegex(ValueError, "expected grade"):
+                GPAEngine.project_cgpa(3, 90, [{"credits": 3, "expected_grade": grade}])
+
+    def test_projection_preserves_defaults_and_fractional_credits(self):
+        result = GPAEngine.project_cgpa(3, 90, [{}, {"credits": 1.5, "expected_grade": "A"}])
+        self.assertEqual(result["semester_credits"], 4.5)
+        self.assertEqual(result["semester_gpa"], 3.33)
+
     def test_unknown_expected_grade_names_the_bad_value(self):
         with self.assertRaisesRegex(ValueError, "Z"):
             GPAEngine.project_cgpa(3, 90, [{"credits": 3, "expected_grade": "Z"}])
