@@ -89,14 +89,16 @@ class MarginGuard:
 
         Returns a dict suitable for JSON serialisation.
         """
+        # Marks needed in the FULL sessional to reach A boundary.
+        marks_needed_for_A = (CUST_A_BOUNDARY / 100.0) * sessional_total
         if not entries:
             return {
                 "obtained_total": 0,
                 "possible_total": 0,
                 "remaining_sessional": sessional_total,
                 "current_pct": 0.0,
-                "marks_needed_for_A": round(CUST_A_BOUNDARY / 100 * sessional_total, 1),
-                "marks_buffer": round(CUST_A_BOUNDARY / 100 * sessional_total, 1),
+                "marks_needed_for_A": round(marks_needed_for_A, 1),
+                "marks_buffer": round(sessional_total - marks_needed_for_A, 1),
                 "alert_level": "safe",
                 "message": "No marks entered yet."
             }
@@ -106,9 +108,6 @@ class MarginGuard:
 
         # How much of the sessional is still un-entered?
         remaining_sessional = max(0.0, sessional_total - possible)
-
-        # Marks needed in the FULL sessional to reach A boundary
-        marks_needed_for_A = (CUST_A_BOUNDARY / 100.0) * sessional_total  # e.g. 51 out of 60
 
         # Marks that can still be lost while reaching the target.
         max_reachable = obtained + remaining_sessional

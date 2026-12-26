@@ -45,10 +45,23 @@ class MarginGuardTests(unittest.TestCase):
         self.assertEqual(result["marks_buffer"], 18)
         self.assertEqual(result["alert_level"], "safe")
 
-    def test_empty_entries_keep_positive_safe_baseline(self):
-        result = MarginGuard.compute_margin([])
-        self.assertGreater(result["marks_buffer"], 0)
-        self.assertEqual(result["alert_level"], "safe")
+    def test_empty_entries_keep_the_same_buffer_as_a_perfect_first_component(self):
+        for sessional_total, expected_needed, expected_buffer in (
+            (60.0, 51.0, 9.0),
+            (120.0, 102.0, 18.0),
+            (50.0, 42.5, 7.5),
+        ):
+            with self.subTest(sessional_total=sessional_total):
+                empty = MarginGuard.compute_margin([], sessional_total=sessional_total)
+                perfect = MarginGuard.compute_margin(
+                    [self.entry(10, 10)], sessional_total=sessional_total
+                )
+                self.assertEqual(empty["marks_needed_for_A"], expected_needed)
+                self.assertEqual(empty["marks_buffer"], expected_buffer)
+                self.assertEqual(empty["marks_buffer"], perfect["marks_buffer"])
+                self.assertEqual(empty["remaining_sessional"], sessional_total)
+                self.assertEqual(empty["alert_level"], "safe")
+                self.assertEqual(empty["message"], "No marks entered yet.")
 
 
 if __name__ == "__main__":

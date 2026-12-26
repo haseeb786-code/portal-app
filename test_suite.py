@@ -607,7 +607,7 @@ class TestAcademicMonitor(unittest.TestCase):
         self.assertEqual(ml_entry["alert_level"], "warning")
         self.assertFalse(cloud_entry["has_marks"])
         self.assertEqual(cloud_entry["alert_level"], "safe")
-        self.assertGreater(cloud_entry["marks_buffer"], 0)
+        self.assertEqual(cloud_entry["marks_buffer"], 9)
         print("[PASS] test_margin_report_all_courses_api PASSED")
 
     def test_academic_summary_export_api(self):
