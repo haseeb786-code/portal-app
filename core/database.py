@@ -302,6 +302,8 @@ class Database:
                 conn.execute("""
                 UPDATE activities SET
                     course_name = ?,
+                    activity_type = ?,
+                    posted_date = COALESCE(?, posted_date),
                     title = ?,
                     description = ?,
                     deadline = ?,
@@ -317,6 +319,8 @@ class Database:
                 WHERE activity_id = ?;
                 """, (
                     activity.course_name,
+                    activity.activity_type.value,
+                    activity.posted_date.isoformat() if activity.posted_date else None,
                     activity.title,
                     activity.description,
                     activity.deadline.isoformat() if activity.deadline else None,
