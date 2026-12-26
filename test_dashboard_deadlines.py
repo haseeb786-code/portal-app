@@ -30,6 +30,12 @@ class DashboardDeadlineTests(unittest.TestCase):
             result = self.db.get_dashboard_summary()
         return (result["pending_assignments"], result["upcoming_24h"], result["overdue_count"])
 
+    def test_late_submissions_are_done_regardless_of_deadline(self):
+        self.add_task("late", self.now - timedelta(hours=1), SubmissionStatus.LATE_SUBMITTED)
+        self.add_task("updated deadline", self.now + timedelta(hours=2), SubmissionStatus.LATE_SUBMITTED)
+        self.assertEqual(self.counts(), (0, 0, 0))
+        self.assertEqual(self.db.get_dashboard_summary()["submitted_count"], 2)
+
     def test_earlier_today_is_overdue(self):
         self.now = self.now.replace(hour=14, minute=0, second=0)
         self.add_task("morning", self.now - timedelta(hours=2))

@@ -482,13 +482,13 @@ class Database:
             pending_assignments = conn.execute("""
             SELECT COUNT(*) FROM activities 
             WHERE activity_type IN ('Assignment', 'Project') 
-              AND submission_status NOT IN ('Submitted', 'Graded')
+              AND submission_status NOT IN ('Submitted', 'Late Submitted', 'Graded')
               AND (deadline IS NULL OR julianday(deadline) >= julianday(?))
             """, (start,)).fetchone()[0]
             
             submitted_count = conn.execute("""
             SELECT COUNT(*) FROM activities 
-            WHERE submission_status IN ('Submitted', 'Graded')
+            WHERE submission_status IN ('Submitted', 'Late Submitted', 'Graded')
             """).fetchone()[0]
             
             upcoming_deadlines_24h = conn.execute("""
@@ -496,14 +496,14 @@ class Database:
             WHERE deadline IS NOT NULL 
               AND julianday(deadline) >= julianday(?)
               AND julianday(deadline) <= julianday(?)
-              AND submission_status NOT IN ('Submitted', 'Graded')
+              AND submission_status NOT IN ('Submitted', 'Late Submitted', 'Graded')
             """, (start, end)).fetchone()[0]
 
             overdue_count = conn.execute("""
             SELECT COUNT(*) FROM activities 
             WHERE deadline IS NOT NULL 
               AND julianday(deadline) < julianday(?)
-              AND submission_status NOT IN ('Submitted', 'Graded')
+              AND submission_status NOT IN ('Submitted', 'Late Submitted', 'Graded')
             """, (start,)).fetchone()[0]
 
             return {
