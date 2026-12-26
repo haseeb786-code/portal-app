@@ -175,24 +175,35 @@ Please check your credentials or re-authenticate on the dashboard to resume cont
     @staticmethod
     def format_attendance_alert(course: Course, old_pct: Optional[float], new_pct: float) -> str:
         """
-        Formats an alert when subject attendance drops or falls below critical 75% threshold.
+        Format attendance changes, prioritizing the 75% minimum over the trend.
         """
-        is_critical = new_pct < 75.0
-        icon = "🚨 [CRITICAL ATTENDANCE]" if is_critical else "⚠️ [ATTENDANCE UPDATE]"
-        
+        declined = old_pct is not None and new_pct < old_pct
+        heading = "ℹ️ [ATTENDANCE UPDATE]"
+        if new_pct < 75.0:
+            heading = "🚨 [CRITICAL ATTENDANCE]"
+            notice = "❗ *CRITICAL WARNING:* Attendance is below the 75% minimum eligibility requirement for final examinations!"
+        elif declined:
+            heading = "⚠️ [ATTENDANCE UPDATE]"
+            notice = "⚠️ *Notice:* Attendance decline detected for this course. Ensure you attend upcoming classes."
+        elif old_pct is None:
+            notice = None
+        elif new_pct > old_pct:
+            notice = "📈 Attendance has improved."
+        else:
+            notice = "Attendance is unchanged."
+
         lines = [
-            f"{icon} *{course.name}*",
+            f"{heading} *{course.name}*",
             "",
             f"📊 *Current Attendance:* {new_pct:.1f}%",
         ]
         if old_pct is not None:
-            lines.append(f"📉 *Previous Attendance:* {old_pct:.1f}%")
-            
-        if is_critical:
-            lines.append("\n❗ *CRITICAL WARNING:* Attendance has dropped below the 75% minimum eligibility requirement for final examinations!")
-        else:
-            lines.append("\n⚠️ *Notice:* Attendance decline detected for this course. Ensure you attend upcoming classes.")
-            
+            previous_icon = "📉" if declined else "📋"
+            lines.append(f"{previous_icon} *Previous Attendance:* {old_pct:.1f}%")
+
+        if notice:
+            lines.append(f"\n{notice}")
+
         if course.url:
             lines.append(f"\n🔗 *Portal Link:* {course.url}")
             
