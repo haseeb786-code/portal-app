@@ -44,7 +44,12 @@ class NotificationFormatter:
             lines.append(f"⏱️ *Remaining:* {activity.remaining_str()}")
 
         if activity.activity_type in (ActivityType.ASSIGNMENT, ActivityType.PROJECT):
-            status_emoji = "✅" if activity.submission_status in (SubmissionStatus.SUBMITTED, SubmissionStatus.GRADED) else "⚠️"
+            completed = activity.submission_status in (
+                SubmissionStatus.SUBMITTED,
+                SubmissionStatus.LATE_SUBMITTED,
+                SubmissionStatus.GRADED,
+            )
+            status_emoji = "✅" if completed else "⚠️"
             lines.append(f"📋 *Status:* {status_emoji} {activity.submission_status.value}")
 
         if activity.marks:
