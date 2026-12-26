@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "odocust-portal-monitor"
+version = "1.0.0"
+description = "Autonomous academic portal monitor, CUST GPA & final-exam simulator, sessional margin guard, rubric auditor, and FastAPI dashboard."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Abdul Haseeb", email = "haseebsays123@gmail.com"},
+]
+keywords = ["academic", "education", "gpa", "fastapi", "sqlite", "automation", "monitoring"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Education",
+]
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn>=0.28.0",
+    "python-multipart>=0.0.9",
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=5.1.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.6.0",
+    "google-genai>=1.0.0",
+    "playwright>=1.42.0",
+    "pypdf>=4.0.0",
+    "python-docx>=1.1.0",
+]
+
+[project.optional-dependencies]
+excel = ["openpyxl>=3.1.0"]
+
+[project.urls]
+Homepage = "https://github.com/haseeb786-code/portal-app"
+Repository = "https://github.com/haseeb786-code/portal-app"
+Issues = "https://github.com/haseeb786-code/portal-app/issues"
+Changelog = "https://github.com/haseeb786-code/portal-app/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+include = ["core*", "engine*", "notifier*", "dashboard*"]
