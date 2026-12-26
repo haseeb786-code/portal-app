@@ -185,7 +185,7 @@ class AcademicAIAgent:
 
     def _handle_gpa_query(self, query: str, context: Dict[str, Any]) -> str:
         current_cgpa = float(context.get("current_cgpa", 3.20))
-        completed_credits = int(context.get("completed_credits", 100))
+        completed_credits = int(round(float(context.get("completed_credits", 100))))
         courses = context.get("courses", [])
 
         # Default 7th semester load: ~5 courses, 3 credits each
