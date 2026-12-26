@@ -39,6 +39,10 @@ class TwilioWhatsAppNotifier(BaseWhatsAppNotifier):
             logger.error("Twilio credentials missing.")
             return False
 
+        if not to_number or not to_number.strip():
+            logger.error("Twilio recipient number is blank.")
+            return False
+
         formatted_to = to_number if to_number.startswith("whatsapp:") else f"whatsapp:{to_number}"
         try:
             res = requests.post(
