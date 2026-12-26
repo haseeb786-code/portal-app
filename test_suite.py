@@ -614,29 +614,71 @@ class TestAcademicMonitor(unittest.TestCase):
         """Test executive academic summary export in JSON and Markdown formats."""
         from fastapi.testclient import TestClient
         from dashboard.app import create_dashboard_app
+        from unittest.mock import patch
 
+        self.db.set_student_profile("student_id", "TEST-STUDENT-001")
+        self.db.set_student_profile("student_name", "Example Student")
         self.db.set_student_profile("current_cgpa", "2.53")
         self.db.set_student_profile("completed_credits", "104")
         self.db.set_student_profile("latest_sgpa", "4.00")
         self.db.set_student_profile("latest_term", "Summer 2026")
 
         client = TestClient(create_dashboard_app(self.db))
-        
-        # Test JSON format
-        res_json = client.get("/api/export/academic-summary?format=json")
-        self.assertEqual(res_json.status_code, 200)
-        data = res_json.json()
-        self.assertEqual(data["student"]["student_id"], "BSE233195")
-        self.assertEqual(data["student"]["current_cgpa"], 2.53)
-        self.assertIn("gpa_projection", data)
 
-        # Test Markdown format
-        res_md = client.get("/api/export/academic-summary?format=markdown")
-        self.assertEqual(res_md.status_code, 200)
-        self.assertIn("# 🎓 ODOCUST Academic Health & Intelligence Report", res_md.text)
-        self.assertIn("BSE233195", res_md.text)
-        self.assertIn("2.53", res_md.text)
+        # A saved profile takes priority over configured username.
+        with patch("config.ODOCUST_USERNAME", "CONFIG-STUDENT"):
+            for endpoint in ("/api/overview", "/api/transcript"):
+                with self.subTest(endpoint=endpoint):
+                    response = client.get(endpoint)
+                    self.assertEqual(response.status_code, 200)
+                    data = response.json()
+                    identity = data["profile"] if endpoint == "/api/overview" else data
+                    self.assertEqual(identity["student_id"], "TEST-STUDENT-001")
+
+            # Test JSON format
+            res_json = client.get("/api/export/academic-summary?format=json")
+            self.assertEqual(res_json.status_code, 200)
+            data = res_json.json()
+            self.assertEqual(data["student"]["student_id"], "TEST-STUDENT-001")
+            self.assertEqual(data["student"]["name"], "Example Student")
+            self.assertEqual(data["student"]["current_cgpa"], 2.53)
+            self.assertIn("gpa_projection", data)
+
+            # Test Markdown format and download path
+            for query in ("format=markdown", "download=true"):
+                with self.subTest(query=query):
+                    res_md = client.get(f"/api/export/academic-summary?{query}")
+                    self.assertEqual(res_md.status_code, 200)
+                    self.assertIn("# 🎓 ODOCUST Academic Health & Intelligence Report", res_md.text)
+                    self.assertIn("**Student:** Example Student (`TEST-STUDENT-001`)", res_md.text)
+                    self.assertIn("2.53", res_md.text)
         print("[PASS] test_academic_summary_export_api PASSED")
+
+    def test_student_identity_fallbacks(self):
+        """Missing or empty profile values use configuration, then safe placeholders."""
+        from fastapi.testclient import TestClient
+        from dashboard.app import create_dashboard_app
+        from unittest.mock import patch
+
+        client = TestClient(create_dashboard_app(self.db))
+        for profile_empty in (False, True):
+            if profile_empty:
+                self.db.set_student_profile("student_id", "")
+                self.db.set_student_profile("student_name", "")
+            for configured_id, expected_id in (("CONFIG-STUDENT", "CONFIG-STUDENT"), ("", "STUDENT")):
+                with self.subTest(profile_empty=profile_empty, configured=bool(configured_id)):
+                    with patch("config.ODOCUST_USERNAME", configured_id):
+                        overview = client.get("/api/overview")
+                        transcript = client.get("/api/transcript")
+                        summary = client.get("/api/export/academic-summary?format=json")
+                        markdown = client.get("/api/export/academic-summary?format=markdown")
+                        for response in (overview, transcript, summary, markdown):
+                            self.assertEqual(response.status_code, 200)
+                        self.assertEqual(overview.json()["profile"]["student_id"], expected_id)
+                        self.assertEqual(transcript.json()["student_id"], expected_id)
+                        self.assertEqual(summary.json()["student"]["student_id"], expected_id)
+                        self.assertEqual(summary.json()["student"]["name"], "Student")
+                        self.assertIn(f"**Student:** Student (`{expected_id}`)", markdown.text)
 
     def test_ai_agent_quota_backoff(self):
         """Test that AI agent respects quota_exhausted_until and falls back smoothly."""

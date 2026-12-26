@@ -11,6 +11,13 @@ from pydantic import BaseModel
 from core.database import Database
 from core.models import PriorityLevel, SubmissionStatus, ActivityType
 
+
+def _student_id(profile: Dict[str, str]) -> str:
+    import config
+
+    return profile.get("student_id") or config.ODOCUST_USERNAME or "STUDENT"
+
+
 def create_dashboard_app(database: Database, monitor_agent=None) -> FastAPI:
     app = FastAPI(title="ODOCUST Academic Monitor", version="1.0.0")
 
@@ -47,7 +54,7 @@ def create_dashboard_app(database: Database, monitor_agent=None) -> FastAPI:
             terms_data = []
 
         summary["profile"] = {
-            "student_id": "BSE233195",
+            "student_id": _student_id(profile),
             "current_cgpa": float(profile.get("current_cgpa", getattr(config, "STUDENT_CURRENT_CGPA", 2.53))),
             "completed_credits": int(round(float(profile.get("completed_credits", getattr(config, "STUDENT_COMPLETED_CREDITS", 104))))),
             "target_gpa": float(profile.get("target_gpa", getattr(config, "STUDENT_TARGET_GPA", 4.00))),
@@ -69,7 +76,7 @@ def create_dashboard_app(database: Database, monitor_agent=None) -> FastAPI:
         except Exception:
             terms = []
         return {
-            "student_id": "BSE233195",
+            "student_id": _student_id(profile),
             "current_cgpa": float(profile.get("current_cgpa", 2.53)),
             "completed_credits": int(round(float(profile.get("completed_credits", 104)))),
             "latest_sgpa": float(profile.get("latest_sgpa", 4.0)),
@@ -496,6 +503,8 @@ def create_dashboard_app(database: Database, monitor_agent=None) -> FastAPI:
         from engine.margin_guard import MarginGuard, CourseMarksEntry
 
         profile = database.get_student_profile()
+        student_id = _student_id(profile)
+        student_name = profile.get("student_name") or "Student"
         courses = database.get_all_courses()
         all_activities = database.get_all_activities()
         all_marks = database.get_all_course_marks()
@@ -568,8 +577,8 @@ def create_dashboard_app(database: Database, monitor_agent=None) -> FastAPI:
         summary_data = {
             "generated_at": datetime.now().isoformat(),
             "student": {
-                "name": "Abdul Haseeb",
-                "student_id": "BSE233195",
+                "name": student_name,
+                "student_id": student_id,
                 "current_cgpa": current_cgpa,
                 "completed_credits": completed_credits,
                 "target_gpa": target_gpa,
@@ -598,7 +607,7 @@ def create_dashboard_app(database: Database, monitor_agent=None) -> FastAPI:
             md_lines = [
                 "# 🎓 ODOCUST Academic Health & Intelligence Report",
                 f"**Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}  ",
-                f"**Student:** Abdul Haseeb (`BSE233195`)  ",
+                f"**Student:** {student_name} (`{student_id}`)  ",
                 f"**Current CGPA:** {current_cgpa:.2f} | **Target GPA:** {target_gpa:.2f} | **Latest SGPA:** {latest_sgpa:.2f} ({latest_term})  ",
                 f"**Cumulative Completed Credits:** {completed_credits} CH\n",
                 "## 📈 GPA Simulation & Projections",
