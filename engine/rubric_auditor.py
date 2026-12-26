@@ -107,14 +107,15 @@ class RubricAuditor:
             return self._heuristic_audit(draft_text, rubric_text, draft_path.name,
                                          course_name, assignment_title)
 
-    def scan_submissions_folder(self) -> List[Dict[str, Any]]:
+    def scan_submissions_folder(self, submissions_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
         """
-        Scans the `submissions/` folder for any new/unaudited draft files.
+        Scans the given folder (default: `submissions/`) in path order.
         Returns a list of audit results for all found files.
         """
         results = []
-        for f in SUBMISSIONS_DIR.glob("**/*"):
-            if f.is_file() and f.suffix.lower() in [".pdf", ".docx", ".txt", ".zip", ".py"]:
+        folder = SUBMISSIONS_DIR if submissions_dir is None else submissions_dir
+        for f in sorted(folder.glob("**/*")):
+            if f.is_file() and f.suffix.lower() in [".pdf", ".docx", ".txt", ".md", ".zip", ".py"]:
                 logger.info(f"Found draft for audit: {f.name}")
                 result = self.audit_draft(str(f))
                 results.append(result)
