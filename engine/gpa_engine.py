@@ -168,8 +168,14 @@ class GPAEngine:
             raise ValueError("completed_credits must be non-negative")
         if not 0.0 <= current_cgpa <= 4.0:
             raise ValueError("current_cgpa must be between 0.0 and 4.0")
-        if any(not course.get("credits", 3) > 0 for course in semester_courses):
-            raise ValueError("course credits must be positive")
+        for course in semester_courses:
+            credits = course.get("credits", 3)
+            if (
+                isinstance(credits, bool)
+                or not isinstance(credits, (int, float))
+                or not 0 < credits < float("inf")
+            ):
+                raise ValueError("course credits must be positive and finite")
         total_sem_credits = sum(c.get("credits", 3) for c in semester_courses)
         if total_sem_credits == 0:
             return {
@@ -187,7 +193,7 @@ class GPAEngine:
         for c in semester_courses:
             grade = c.get("expected_grade", "B")
             credits = c.get("credits", 3)
-            minimum = GPAEngine.grade_point_to_min_percentage(grade)
+            minimum = GPAEngine.grade_point_to_min_percentage(grade) if isinstance(grade, str) else None
             if minimum is None:
                 raise ValueError(f"Invalid expected grade: {grade!r}")
             _, gpa_point = GPAEngine.percentage_to_grade(minimum)
