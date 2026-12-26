@@ -159,7 +159,8 @@ Please verify your portal submission immediately:
             for item in submitted_items[:5]:
                 lines.append(f"• {item.course_name}: {item.title}")
 
-        lines.append(f"\n🔗 *Open ODOCUST Dashboard:* {dashboard_url}")
+        if dashboard_url and dashboard_url.strip():
+            lines.append(f"\n🔗 *Open ODOCUST Dashboard:* {dashboard_url.strip()}")
         return "\n".join(lines)
 
     @staticmethod
@@ -167,14 +168,16 @@ Please verify your portal submission immediately:
         """
         Formats portal connection / session failure warnings.
         """
-        return f"""⚠️ *ODOCUST Monitoring Alert*
+        message = f"""⚠️ *ODOCUST Monitoring Alert*
 
 The system encountered an issue checking your student portal:
 
 ❌ *Reason:* {error_message}
 
-Please check your credentials or re-authenticate on the dashboard to resume continuous monitoring.
-🔗 *Portal:* {portal_url}"""
+Please check your credentials or re-authenticate on the dashboard to resume continuous monitoring."""
+        if portal_url and portal_url.strip():
+            message += f"\n🔗 *Portal:* {portal_url.strip()}"
+        return message
 
     @staticmethod
     def format_attendance_alert(course: Course, old_pct: Optional[float], new_pct: float) -> str:
