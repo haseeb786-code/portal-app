@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Optional, List, Dict, Any
 
@@ -68,21 +68,24 @@ class AcademicActivity:
 
     @property
     def remaining_hours(self) -> Optional[float]:
-        if not self.deadline:
-            return None
-        diff = (self.deadline - datetime.now()).total_seconds() / 3600.0
-        return diff
+        remaining = self._time_until_deadline()
+        return remaining.total_seconds() / 3600.0 if remaining is not None else None
 
     @property
     def is_overdue(self) -> bool:
-        if not self.deadline:
-            return False
-        return datetime.now() > self.deadline
+        remaining = self._time_until_deadline()
+        return remaining is not None and remaining < timedelta()
+
+    def _time_until_deadline(self) -> Optional[timedelta]:
+        if self.deadline is None:
+            return None
+        now = datetime.now(timezone.utc) if self.deadline.utcoffset() is not None else datetime.now()
+        return self.deadline - now
 
     def remaining_str(self) -> str:
-        if not self.deadline:
+        diff = self._time_until_deadline()
+        if diff is None:
             return "No deadline specified"
-        diff = self.deadline - datetime.now()
         seconds = diff.total_seconds()
         if seconds < 0:
             return "⚠️ Overdue"
