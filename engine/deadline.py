@@ -45,7 +45,7 @@ class DeadlineEngine:
             for threshold in self.reminder_hours:
                 if remaining_hours <= threshold and threshold not in activity.reminders_sent:
                     # Check if any smaller threshold was already sent
-                    if not any(s < threshold for s in activity.reminders_sent):
+                    if not any(0 < s < threshold for s in activity.reminders_sent):
                         eligible_thresholds.append(threshold)
 
             if eligible_thresholds:
