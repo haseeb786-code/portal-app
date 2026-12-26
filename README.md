@@ -3,6 +3,9 @@
 An intelligent, autonomous personal assistant that continuously monitors your **CUST Student Portal (ODOCUST / Tasjeel)** (`https://odoo.cust.edu.pk`), tracks all your courses, detects new assignments, projects, quizzes, and announcements, calculates approaching deadlines, tracks submission status, and delivers **smart WhatsApp alerts and reminders directly to your phone**.
 
 [![CI](https://github.com/haseeb786-code/portal-app/actions/workflows/ci.yml/badge.svg)](https://github.com/haseeb786-code/portal-app/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/haseeb786-code/portal-app/actions/workflows/codeql.yml/badge.svg)](https://github.com/haseeb786-code/portal-app/actions/workflows/codeql.yml)
+[![Release](https://img.shields.io/github/v/release/haseeb786-code/portal-app?color=blue)](https://github.com/haseeb786-code/portal-app/releases)
+[![Contributors](https://img.shields.io/github/contributors/haseeb786-code/portal-app?color=brightgreen)](https://github.com/haseeb786-code/portal-app/graphs/contributors)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Good First Issues](https://img.shields.io/github/issues/haseeb786-code/portal-app/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/haseeb786-code/portal-app/labels/good%20first%20issue)
 
