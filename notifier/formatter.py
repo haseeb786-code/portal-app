@@ -93,7 +93,11 @@ class NotificationFormatter:
         """
         Formats confirmation when submission status changes.
         """
-        if new_status in (SubmissionStatus.SUBMITTED.value, SubmissionStatus.GRADED.value):
+        if new_status in (
+            SubmissionStatus.SUBMITTED.value,
+            SubmissionStatus.LATE_SUBMITTED.value,
+            SubmissionStatus.GRADED.value,
+        ):
             return f"""✅ *Submission Confirmed*
 
 📌 *Course:* {activity.course_name}
