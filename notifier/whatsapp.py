@@ -6,6 +6,21 @@ import requests
 
 logger = logging.getLogger("odocust.whatsapp")
 
+_WHATSAPP_PREFIX = "whatsapp:"
+
+
+def _normalize_whatsapp_number(number: Optional[str]) -> str:
+    """Return a trimmed WhatsApp address with one canonical prefix."""
+    if not number:
+        return ""
+
+    normalized = number.strip()
+    if normalized.lower().startswith(_WHATSAPP_PREFIX):
+        normalized = normalized[len(_WHATSAPP_PREFIX):].strip()
+
+    return f"{_WHATSAPP_PREFIX}{normalized}" if normalized else ""
+
+
 class BaseWhatsAppNotifier(abc.ABC):
     @abc.abstractmethod
     def send_message(self, to_number: str, message: str) -> bool:
@@ -18,7 +33,7 @@ class ConsoleLogNotifier(BaseWhatsAppNotifier):
     """
     def send_message(self, to_number: str, message: str) -> bool:
         separator = "=" * 50
-        print(f"\n{separator}\n📱 [WHATSAPP DISPATCH -> {to_number or 'LOCAL'}]:\n{message}\n{separator}\n")
+        print(f"\\n{separator}\\n📱 [WHATSAPP DISPATCH -> {to_number or 'LOCAL'}]:\\n{message}\\n{separator}\\n")
         logger.info(f"Simulated WhatsApp message dispatched to {to_number}")
         return True
 
@@ -28,22 +43,26 @@ class TwilioWhatsAppNotifier(BaseWhatsAppNotifier):
     Zero risk of account ban. Requires Twilio Account SID and Auth Token.
     Supports Twilio Sandbox for personal testing.
     """
-    def __init__(self, account_sid: str, auth_token: str, from_number: str):
+    def __init__(self, account_sid: str, auth_token: str, from_number: Optional[str]):
         self.account_sid = account_sid
         self.auth_token = auth_token
-        self.from_number = from_number if from_number.startswith("whatsapp:") else f"whatsapp:{from_number}"
+        self.from_number = _normalize_whatsapp_number(from_number)
         self.endpoint = f"https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Messages.json"
 
-    def send_message(self, to_number: str, message: str) -> bool:
+    def send_message(self, to_number: Optional[str], message: str) -> bool:
         if not self.account_sid or not self.auth_token:
             logger.error("Twilio credentials missing.")
             return False
 
-        if not to_number or not to_number.strip():
+        formatted_to = _normalize_whatsapp_number(to_number)
+        if not self.from_number:
+            logger.error("Twilio sender number is blank.")
+            return False
+
+        if not formatted_to:
             logger.error("Twilio recipient number is blank.")
             return False
 
-        formatted_to = to_number if to_number.startswith("whatsapp:") else f"whatsapp:{to_number}"
         try:
             res = requests.post(
                 self.endpoint,
