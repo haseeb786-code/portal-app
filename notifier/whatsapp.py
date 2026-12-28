@@ -76,6 +76,10 @@ class TwilioWhatsAppNotifier(BaseWhatsAppNotifier):
             logger.error(f"Failed to send Twilio WhatsApp message: {e}")
             return False
 
+def _normalize_phone_digits(phone: Optional[str]) -> str:
+    """Keep decimal digits in the provider's ASCII format, including leading zeros."""
+    return "".join(str(int(char)) for char in (phone or "") if char.isdecimal())
+
 class CallMeBotWhatsAppNotifier(BaseWhatsAppNotifier):
     """
     CallMeBot API for personal WhatsApp.
@@ -83,12 +87,12 @@ class CallMeBotWhatsAppNotifier(BaseWhatsAppNotifier):
     User gets API key by sending a WhatsApp message to CallMeBot.
     API: GET/POST https://api.callmebot.com/whatsapp.php?phone=[phone]&text=[text]&apikey=[apikey]
     """
-    def __init__(self, api_key: str, default_phone: str = ""):
+    def __init__(self, api_key: str, default_phone: Optional[str] = ""):
         self.api_key = api_key
         self.default_phone = default_phone
 
-    def send_message(self, to_number: str, message: str) -> bool:
-        phone = (to_number or self.default_phone).replace("+", "").replace(" ", "").replace("-", "")
+    def send_message(self, to_number: Optional[str], message: str) -> bool:
+        phone = _normalize_phone_digits(to_number or self.default_phone)
         if not phone or not self.api_key:
             logger.error("CallMeBot phone or API key missing.")
             return False
@@ -120,12 +124,16 @@ class GreenApiWhatsAppNotifier(BaseWhatsAppNotifier):
         self.instance_id = instance_id
         self.api_token = api_token
 
-    def send_message(self, to_number: str, message: str) -> bool:
+    def send_message(self, to_number: Optional[str], message: str) -> bool:
         if not self.instance_id or not self.api_token:
             logger.error("Green-API instance_id or api_token missing.")
             return False
 
-        clean_number = to_number.replace("+", "").replace(" ", "").replace("-", "")
+        clean_number = _normalize_phone_digits(to_number)
+        if not clean_number:
+            logger.error("Green-API recipient number is blank.")
+            return False
+
         chat_id = f"{clean_number}@c.us"
         url = f"https://api.green-api.com/waInstance{self.instance_id}/sendMessage/{self.api_token}"
 
