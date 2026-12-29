@@ -106,7 +106,7 @@ class OdoCustAuth:
             if env_path.exists():
                 content = env_path.read_text(encoding="utf-8")
                 if "ODOCUST_SESSION_ID=" in content:
-                    updated = re.sub(r'ODOCUST_SESSION_ID=.*', f'ODOCUST_SESSION_ID={new_session_id}', content)
+                    updated = re.sub(r'ODOCUST_SESSION_ID=.*', lambda _match: f'ODOCUST_SESSION_ID={new_session_id}', content)
                 else:
                     updated = content.rstrip() + f"\nODOCUST_SESSION_ID={new_session_id}\n"
                 env_path.write_text(updated, encoding="utf-8")
