@@ -4,6 +4,24 @@ All notable changes to **ODOCUST Academic Portal Monitor (`portal-app`)** are do
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-29
+
+### Fixed
+- Handled malformed `reminders_sent` JSON and non-integer reminder intervals safely in `core/database.py` and `engine/deadline.py` (#137, #158, #173).
+- Sanitized backticks/brackets and `None` fields in Telegram margin and rubric alerts (#138, #141, #171).
+- Skipped `__MACOSX/` metadata and empty ZIP members in `DocumentParser._extract_from_zip` (#148) and non-positive `max_chars` limits (#152).
+- Persisted `activity_type` and `posted_date` updates in `Database.upsert_activity` (#147), returned `False`/HTTP 404 on missing mark deletes (#179), clamped/validated `attendance_pct` bounds (#162), and returned empty lists for non-positive limits (#150).
+- Hardened `/api/rubric/upload-and-audit` filename handling (#163) and improved offline document summary / rubric parsing (#154, #161, #164, #174).
+- Validated non-finite/non-positive inputs across `GPAEngine` and `MarginGuard` (#144, #149, #153, #176, #183).
+- Classified `LATE_SUBMITTED` and negated portal statuses accurately across `PriorityClassifier`, `NotificationFormatter`, `OdoCustExtractor`, and `AcademicMonitorAgent` (#151, #159, #160, #166).
+- Improved notification link omission, truncation whitespace trimming, and `Due Now` reminder labels (#145, #165, #181, #182).
+- Hardened Twilio, Telegram, CallMeBot, and Green-API recipient/prefix normalization plus dashboard error checks (#178, #180, #185).
+- Preserved literal regex characters during `.env` session ID updates in `OdoCustAuth._update_env_session_id` (#184).
+
+### Community Contributors (40 External Contributors!)
+Huge thank you to all 40 external open-source contributors who have shipped fixes and tests to `portal-app`:
+`@AAD0098`, `@Alok345`, `@Anshieee`, `@AyushPaul26`, `@BloomCreativeGB`, `@Dezijer`, `@Kartikey22196`, `@KecenLi`, `@Kridha24`, `@Lohith2117`, `@Luffyfan789`, `@SHREYASJHA148`, `@Saadia751`, `@ShahadatTest`, `@Shiva-Chunbuk`, `@Thisismeyassine`, `@Viraj-Anand`, `@Xeron1337`, `@YousufJumani`, `@aaqilmohamedkt`, `@anushkasingh-commits`, `@blazze-dev`, `@cyber-suraj`, `@danielchristiancazares`, `@elmehdibajji45-lang`, `@freesialuo`, `@jayantkjais`, `@jeremyjpj0916`, `@k48561276-a11y`, `@karabarez`, `@kasapdev`, `@leofratu`, `@piyushkumarr16`, `@praveenkumar010`, `@renbudeOVO`, `@senarais`, `@shi1720`, `@sogav21`, `@stevef24`, `@sws168`.
+
 ## [1.1.0] - 2026-12-26
 
 ### Fixed
