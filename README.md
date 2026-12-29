@@ -9,6 +9,18 @@ An intelligent, autonomous personal assistant that continuously monitors your **
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Good First Issues](https://img.shields.io/github/issues/haseeb786-code/portal-app/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/haseeb786-code/portal-app/labels/good%20first%20issue)
 
+## ⚡ Try It in 10 Seconds (Zero-Credential Offline Demo)
+
+No student account, `.env` file, or external API key required! Run the built-in offline simulation using only Python 3.10+ stdlib:
+
+```sh
+python demo.py
+```
+
+It creates a temporary SQLite database, seeds synthetic courses and deadlines, evaluates reminder thresholds, computes final-exam grade targets, checks sessional margin alerts, and prints a sample daily briefing.
+
+---
+
 ## 🤝 Contribute without a student account
 
 All core parsers, GPA calculators, reminder schedules, priority classifiers, and database modules can be tested **100% offline** with synthetic data—no portal login, phone number, or API keys needed.
@@ -174,7 +186,7 @@ Run these tests in a clean checkout without a personal `.env` file. You do not n
 
 ## 🌟 Community & Contributing
 
-`portal-app` is maintained by [@haseeb786-code](https://github.com/haseeb786-code) and built with contributions from **30+ open-source developers** around the world!
+`portal-app` is maintained by [@haseeb786-code](https://github.com/haseeb786-code) and built with contributions from **40+ open-source developers** around the world!
 
 * Looking for a beginner-friendly Python PR? Browse our [`good first issue`](https://github.com/haseeb786-code/portal-app/labels/good%20first%20issue) tickets — every issue is reproducible offline with stdlib `unittest` and no credentials.
 * Have an idea or question? Join [GitHub Discussions](https://github.com/haseeb786-code/portal-app/discussions).
