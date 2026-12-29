@@ -696,6 +696,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify({ phone_number: phone })
             });
             const data = await res.json();
+            if (!res.ok) {
+                throw new Error(typeof data.detail === "string" ? data.detail : "Failed to send test alert.");
+            }
             alert(data.message || "Test alert dispatched!");
             fetchNotifications();
         } catch (err) {
