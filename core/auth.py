@@ -60,7 +60,7 @@ class OdoCustAuth:
                 logger.warning("Provided manual session_id is expired or invalid.")
 
         # 1. Attempt automated Microsoft SSO login (Zero-touch)
-        email = self.email or f"{self.username}@cust.pk"
+        email = self.email or (f"{self.username}@cust.pk" if self.username else "")
         if email and self.password:
             logger.info(f"Triggering automated Microsoft SSO login for {email}...")
             try:
