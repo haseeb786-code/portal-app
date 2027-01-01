@@ -50,7 +50,7 @@ class OdoCustAuth:
         logger.info("Session invalid or expired. Attempting authentication...")
         if self.manual_session_id:
             logger.info("Applying manual session_id...")
-            for dom in ["tasjeel.cust.edu.pk", "odoo.cust.edu.pk"]:
+            for dom in self._session_cookie_domains():
                 self.session.cookies.set("session_id", self.manual_session_id, domain=dom)
             if self.is_session_valid():
                 logger.info("Manual session_id verified successfully.")
@@ -68,7 +68,7 @@ class OdoCustAuth:
                 new_session_id = auto_mgr.perform_microsoft_login(email, self.password, headless=True)
                 if new_session_id:
                     self.manual_session_id = new_session_id
-                    for dom in ["tasjeel.cust.edu.pk", "odoo.cust.edu.pk"]:
+                    for dom in self._session_cookie_domains():
                         self.session.cookies.set("session_id", new_session_id, domain=dom)
                     if self.is_session_valid():
                         logger.info("Automated Microsoft SSO login succeeded! Session refreshed.")
@@ -124,7 +124,7 @@ class OdoCustAuth:
 
         # If still not in cookies but manual_session_id exists, populate it
         if "session_id" not in self.session.cookies and self.manual_session_id:
-            for dom in ["tasjeel.cust.edu.pk", "odoo.cust.edu.pk"]:
+            for dom in self._session_cookie_domains():
                 self.session.cookies.set("session_id", self.manual_session_id, domain=dom)
 
         if "session_id" not in self.session.cookies:
@@ -179,6 +179,9 @@ class OdoCustAuth:
 
         except requests.RequestException as e:
             raise AuthenticationError(f"Network error connecting to ODOCUST portal: {e}")
+
+    def _session_cookie_domains(self) -> list:
+        return list(dict.fromkeys(["tasjeel.cust.edu.pk", "odoo.cust.edu.pk", self._get_cookie_domain()]))
 
     def _get_cookie_domain(self) -> str:
         domain = self.base_url.replace("https://", "").replace("http://", "").split("/")[0].split(":")[0]
